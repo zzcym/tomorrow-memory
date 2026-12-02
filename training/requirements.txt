@@ -6,8 +6,9 @@
 transformers>=4.57
 tokenizers>=0.21
 safetensors
-# 钉版本：sentencepiece 0.2.x 在本机 import 时 DLL 初始化崩溃（access violation），0.1.99 正常
-sentencepiece==0.1.99
+# 下限 0.2.0：0.1.99 没有 cp312 轮子，pip 只能拿源码编译（需 cmake + MSVC），装在 Python 3.12 上必失败。
+# 历史记录里「0.2.x import 崩（access violation）」已确认是缺 VC++ 2015-2022 运行库所致，装好 redist 后 0.2.x 正常。
+sentencepiece>=0.2.0
 
 # 训练
 accelerate>=1.0
