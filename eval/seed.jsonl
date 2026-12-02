@@ -1,0 +1,30 @@
+{"id":"r001","kind":"route","text":"abandon啥意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"abandon"}},"tags":["no_clarify"],"notes":"意图和词都明确，反问就是错的——这条专测 over-clarify"}
+{"id":"r002","kind":"route","text":"perceive怎么读","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"perceive"}},"tags":["no_clarify"],"notes":"「怎么读」取 phonetic 字段，不需要 tutor_content"}
+{"id":"r003","kind":"route","text":"transparent是什么词性","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"transparent"}},"tags":["no_clarify"],"notes":"问词性，pos 字段能直接答"}
+{"id":"r004","kind":"route","text":"abandan啥意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"]},"tags":["typo"],"notes":"拼错且不在库里，合法行为有两种：纠正成 abandon，或 found=false 后改口；所以只锁工具序列，不锁 args"}
+{"id":"r005","kind":"route","text":"给我resilient的例句还有词根","expect":{"intent":"lookup","tools":["examples","etymology","finish"],"args":{"word":"resilient"}},"tags":["multi_step","no_clarify"],"notes":"两个请求都落在具体词上，直接执行；用户没问意思，就不该调 dict_lookup"}
+{"id":"r006","kind":"route","text":"abandon记不住啊","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"abandon"}},"tags":["no_clarify"],"notes":"「老记不住」是 learn 的强信号，先给词根记忆线索"}
+{"id":"r007","kind":"route","text":"讲讲accumulate","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"accumulate"}},"tags":["no_clarify"],"notes":"一句话两个诉求其实是同一件事，合并成 etymology 后收尾"}
+{"id":"r008","kind":"route","text":"accumulate 咋办","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"accumulate"}},"tags":[],"notes":"口语碎片，意图靠词本身兜底；「咋整」= 教我怎么记，走教学卡片"}
+{"id":"r009","kind":"route","text":"i想learn一下bias","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"bias"}},"tags":["mixed"],"notes":"中英混；「learn」会被词元正则误抽成目标词，args 锁 bias 就为了抓这个错"}
+{"id":"r010","kind":"route","text":"abandon","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"abandon"}},"tags":["no_clarify"],"notes":"裸单词不触发 ask_user（tools.json rule 2），也不该只丢一句释义——默认走教学"}
+{"id":"r011","kind":"route","text":"今天复习啥","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"tags":["no_clarify"],"notes":"「今天」对应 days=0，不需要问用户想要几天"}
+{"id":"r012","kind":"route","text":"这周还有多少词要复习","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":7}},"tags":[],"notes":"「这周」= 未来 7 天，days 的上边界"}
+{"id":"r013","kind":"route","text":"beidanci怎么安排","expect":{"intent":"review","tools":["fsrs_queue","finish"]},"tags":["mixed","pinyin"],"notes":"拼音输入，意图是问安排；不锁 args，因为「安排」要先看队列再决定"}
+{"id":"r014","kind":"route","text":"review一下abandon","expect":{"intent":"review","tools":["fsrs_queue","finish"]},"tags":["mixed"],"notes":"意图明确是复习，但具体调哪个词由队列决定，所以只锁工具序列"}
+{"id":"r015","kind":"route","text":"今天复习啥，顺便讲讲abandon","expect":{"intent":"review","tools":["fsrs_queue","tutor_content","finish"],"args":{"days":0}},"tags":["multi_step"],"notes":"典型多步：先取队列，再给指定词的教学卡片，最后统一收尾；顺序不能反"}
+{"id":"r016","kind":"route","text":"考我apple，我答 3分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"apple","rating":3}},"tags":[],"notes":"分数要落到 rating=3；「分」前的空格可有可无，这条同时测抽取"}
+{"id":"r017","kind":"route","text":"abandon我完全忘了","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"abandon","rating":1}},"tags":[],"notes":"rating 下边界 1（完全忘记）；「忘了」是自评不是询问"}
+{"id":"r018","kind":"route","text":"transparent 太简单了","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"transparent","rating":4}},"tags":[],"notes":"rating 上边界 4；这句没有「分」字，最容易漏抽"}
+{"id":"r019","kind":"route","text":"考我 3 分","expect":{"intent":"assess","clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图清楚是 assess，但缺 word 这个必填，应反问而不是猜；clarify=true 时 tools 必须为空"}
+{"id":"r020","kind":"route","text":"perceive2分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"perceive","rating":2}},"tags":[],"notes":"主语是「我」也能抽出评分；2 分常和「困难」混淆，看数值不看词"}
+{"id":"r021","kind":"route","text":"我学多少了","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"7d"}},"tags":["no_clarify"],"notes":"没给范围时默认 7d，不该反问——这是 over-clarify 的高发句"}
+{"id":"r022","kind":"route","text":"坚持几天了","expect":{"intent":"report","tools":["user_stats","finish"]},"tags":[],"notes":"streakDays 在 user_stats 里，不必调 fsrs_queue"}
+{"id":"r023","kind":"route","text":"这周正确率怎么样","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"7d"}},"tags":[],"notes":"准确率来自 accuracy 字段；「这周」锁定 7d"}
+{"id":"r024","kind":"route","text":"今天学了几个词","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"today"}},"tags":["no_clarify"],"notes":"range=today 的下边界；「几个词」= wordsLearned"}
+{"id":"r025","kind":"route","text":"分析一下我最近的状态，顺便推荐几个该背的词","expect":{"intent":"report","tools":["user_stats","fsrs_queue","finish"]},"tags":["multi_step"],"notes":"先聚合再取队列，推荐依据是队列里的到期紧迫度；没有单独的「推荐」工具"}
+{"id":"r026","kind":"route","text":"嗯","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"纯语气词，反问是唯一合理动作"}
+{"id":"r027","kind":"route","text":"测评","expect":{"intent":"assess","clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图明确但缺对象，该问「测哪个词」；只标 intent+clarify，不替它选工具"}
+{"id":"r028","kind":"route","text":"打分","expect":{"intent":"assess","clarify":true,"tools":[]},"tags":["no_word"],"notes":"关键词不等于可执行：word 和 rating 两个必填都缺，反问要一次问清"}
+{"id":"r029","kind":"route","text":"B1","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"像词其实是等级，词元正则会把 B1 当单词——专测误抽"}
+{"id":"r030","kind":"route","text":"jiaowozhegeci","expect":{"clarify":true,"tools":[]},"tags":["pinyin","no_word"],"notes":"拼音且没有具体词，反问「哪个词」；无从下手所以不给 tools"}

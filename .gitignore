@@ -98,6 +98,8 @@ mobile-memory/tmword-*.apk.idsig
 .venv*/
 training/data/
 training/outputs/
+# 评测运行产物（eval/run.mjs 的输出，可重建）
+eval/results/
 *.safetensors
 *.ckpt
 *.pt

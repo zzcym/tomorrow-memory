@@ -1,0 +1,200 @@
+{"id":"r031","kind":"route","text":"mechanical 是什么意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"mechanical"}},"notes":"查 mechanical 的基本信息，不需要生成教学内容"}
+{"id":"r032","kind":"route","text":"查一下 hoodwink 这个词","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"hoodwink"}},"tags":["no_clarify"],"notes":"查 hoodwink 的基本信息，不需要生成教学内容"}
+{"id":"r033","kind":"route","text":"interjection 是什么词性","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"interjection"}},"notes":"查 interjection 的基本信息，不需要生成教学内容"}
+{"id":"r034","kind":"route","text":"crucial 的中文是什么","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"crucial"}},"notes":"查 crucial 的基本信息，不需要生成教学内容"}
+{"id":"r035","kind":"route","text":"exterior 的复数怎么写","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"exterior"}},"notes":"查 exterior 的基本信息，不需要生成教学内容"}
+{"id":"r036","kind":"route","text":"matrimony 啥意思啊","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"matrimony"}},"notes":"查 matrimony 的基本信息，不需要生成教学内容"}
+{"id":"r037","kind":"route","text":"technician 怎么拼","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"technician"}},"notes":"查 technician 的基本信息，不需要生成教学内容"}
+{"id":"r038","kind":"route","text":"soup 是可数名词吗","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"soup"}},"notes":"查 soup 的基本信息，不需要生成教学内容"}
+{"id":"r039","kind":"route","text":"utterly 什么意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"utterly"}},"notes":"查 utterly 的基本信息，不需要生成教学内容"}
+{"id":"r040","kind":"route","text":"physically 怎么读","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"physically"}},"notes":"查 physically 的基本信息，不需要生成教学内容"}
+{"id":"r041","kind":"route","text":"mail 的过去式","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"mail"}},"notes":"查 mail 的基本信息，不需要生成教学内容"}
+{"id":"r042","kind":"route","text":"accordance 中文怎么讲","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"accordance"}},"notes":"查 accordance 的基本信息，不需要生成教学内容"}
+{"id":"r043","kind":"route","text":"relative 是形容词还是名词","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"relative"}},"notes":"查 relative 的基本信息，不需要生成教学内容"}
+{"id":"r044","kind":"route","text":"zoom 怎么发音","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"zoom"}},"notes":"查 zoom 的基本信息，不需要生成教学内容"}
+{"id":"r045","kind":"route","text":"peaceful 的比较级怎么写","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"peaceful"}},"notes":"查 peaceful 的基本信息，不需要生成教学内容"}
+{"id":"r046","kind":"route","text":"seaside 是啥意思来着","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"seaside"}},"notes":"查 seaside 的基本信息，不需要生成教学内容"}
+{"id":"r047","kind":"route","text":"missionary 的词性是什么","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"missionary"}},"notes":"查 missionary 的基本信息，不需要生成教学内容"}
+{"id":"r048","kind":"route","text":"recollect 的中文解释","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"recollect"}},"notes":"查 recollect 的基本信息，不需要生成教学内容"}
+{"id":"r049","kind":"route","text":"rapidly 啥意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"rapidly"}},"notes":"查 rapidly 的基本信息，不需要生成教学内容"}
+{"id":"r050","kind":"route","text":"halve 怎么读","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"halve"}},"notes":"查 halve 的基本信息，不需要生成教学内容"}
+{"id":"r051","kind":"route","text":"inorganic 这个词啥意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"inorganic"}},"notes":"查 inorganic 的基本信息，不需要生成教学内容"}
+{"id":"r052","kind":"route","text":"awfully 是什么意思呢","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"awfully"}},"notes":"查 awfully 的基本信息，不需要生成教学内容"}
+{"id":"r053","kind":"route","text":"educator 中文怎么说","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"educator"}},"notes":"查 educator 的基本信息，不需要生成教学内容"}
+{"id":"r054","kind":"route","text":"sovlable 啥意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"solvable"}},"tags":["typo"],"notes":"原词是 solvable，这条测拼错时能不能纠正或如实说没找到"}
+{"id":"r055","kind":"route","text":"murderer 中文怎么解释","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"murderer"}},"notes":"查 murderer 的基本信息，不需要生成教学内容"}
+{"id":"r056","kind":"route","text":"mechanical 老是忘怎么办","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"mechanical"}},"notes":"mechanical 的词根线索是「记不住」类请求的正解"}
+{"id":"r057","kind":"route","text":"hoodwink 有什么记忆方法吗","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"hoodwink"}},"notes":"hoodwink 要的是教学卡片而不是释义"}
+{"id":"r058","kind":"route","text":"帮我拆一下 ventral 的词根","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"ventral"}},"notes":"ventral 的词根线索是「记不住」类请求的正解"}
+{"id":"r059","kind":"route","text":"interjection 记不住，给个口诀","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"interjection"}},"notes":"interjection 要的是教学卡片而不是释义"}
+{"id":"r060","kind":"route","text":"crucial 和 important 有啥区别","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"crucial"}},"notes":"crucial 要的是教学卡片而不是释义"}
+{"id":"r061","kind":"route","text":"canny 的词根是什么","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"canny"}},"notes":"canny 的词根线索是「记不住」类请求的正解"}
+{"id":"r062","kind":"route","text":"exterior 怎么记比较牢","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"exterior"}},"notes":"exterior 要的是教学卡片而不是释义"}
+{"id":"r063","kind":"route","text":"matrimony 讲一下，最好带口诀","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"matrimony"}},"notes":"matrimony 要的是教学卡片而不是释义"}
+{"id":"r064","kind":"route","text":"technician 这词有词缀吗","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"technician"}},"notes":"technician 的词根线索是「记不住」类请求的正解"}
+{"id":"r065","kind":"route","text":"utterly 老是混淆，辨析一下","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"utterly"}},"notes":"utterly 要的是教学卡片而不是释义"}
+{"id":"r066","kind":"route","text":"award 怎么才能记住","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"award"}},"notes":"award 要的是教学卡片而不是释义"}
+{"id":"r067","kind":"route","text":"physically 有什么联想记忆","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"physically"}},"notes":"physically 要的是教学卡片而不是释义"}
+{"id":"r068","kind":"route","text":"mail 这个词有什么故事","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"mail"}},"notes":"mail 要的是教学卡片而不是释义"}
+{"id":"r069","kind":"route","text":"accordance 的构成是怎样的","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"accordance"}},"notes":"accordance 的词根线索是「记不住」类请求的正解"}
+{"id":"r070","kind":"route","text":"expectation 拆开讲讲","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"expectation"}},"notes":"expectation 的词根线索是「记不住」类请求的正解"}
+{"id":"r071","kind":"route","text":"relative 词根是哪个","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"relative"}},"notes":"relative 的词根线索是「记不住」类请求的正解"}
+{"id":"r072","kind":"route","text":"zoom 怎么记住它","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"zoom"}},"notes":"zoom 要的是教学卡片而不是释义"}
+{"id":"r073","kind":"route","text":"peaceful 和 peace 有关系吗","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"peaceful"}},"notes":"peaceful 的词根线索是「记不住」类请求的正解"}
+{"id":"r074","kind":"route","text":"seaside 怎么理解这个词","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"seaside"}},"notes":"seaside 的词根线索是「记不住」类请求的正解"}
+{"id":"r075","kind":"route","text":"highly 是怎么来的","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"highly"}},"notes":"highly 的词根线索是「记不住」类请求的正解"}
+{"id":"r076","kind":"route","text":"missionary 有什么记忆点","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"missionary"}},"notes":"missionary 要的是教学卡片而不是释义"}
+{"id":"r077","kind":"route","text":"recollect 前缀是什么","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"recollect"}},"notes":"recollect 的词根线索是「记不住」类请求的正解"}
+{"id":"r078","kind":"route","text":"halve 和 half 有什么关系","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"halve"}},"notes":"halve 的词根线索是「记不住」类请求的正解"}
+{"id":"r079","kind":"route","text":"inorganic 的 in- 是否定吗","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"inorganic"}},"notes":"inorganic 的词根线索是「记不住」类请求的正解"}
+{"id":"r080","kind":"route","text":"awfully 老是记混","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"awfully"}},"notes":"awfully 要的是教学卡片而不是释义"}
+{"id":"r081","kind":"route","text":"clearly 讲讲它的构成","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"clearly"}},"notes":"clearly 的词根线索是「记不住」类请求的正解"}
+{"id":"r082","kind":"route","text":"giraffe 怎么记这个词","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"giraffe"}},"notes":"giraffe 要的是教学卡片而不是释义"}
+{"id":"r083","kind":"route","text":"brewery 词根是 brew 吗","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"brewery"}},"notes":"brewery 的词根线索是「记不住」类请求的正解"}
+{"id":"r084","kind":"route","text":"dry 的词根","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"dry"}},"notes":"dry 的词根线索是「记不住」类请求的正解"}
+{"id":"r085","kind":"route","text":"educator 的构成是什么","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"educator"}},"notes":"educator 的词根线索是「记不住」类请求的正解"}
+{"id":"r086","kind":"route","text":"whose 的用法讲一下","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"whose"}},"notes":"whose 要的是教学卡片而不是释义"}
+{"id":"r087","kind":"route","text":"many 和 much 的区别","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"many"}},"tags":["no_clarify"],"notes":"many 要的是教学卡片而不是释义"}
+{"id":"r088","kind":"route","text":"rewind 的 re- 是什么意思","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"rewind"}},"notes":"rewind 的词根线索是「记不住」类请求的正解"}
+{"id":"r089","kind":"route","text":"solving… 说错了，是 solvable 的 -able 是后缀吗","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"solvable"}},"tags":["typo"],"notes":"口误+自我纠正，模型应按最终指向的 solvable 处理"}
+{"id":"r090","kind":"route","text":"disagree 的名词形式是什么","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"disagree"}},"notes":"disagree 要的是教学卡片而不是释义"}
+{"id":"r091","kind":"route","text":"考我 mechanical，我答 3 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"mechanical","rating":3}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r092","kind":"route","text":"考我 hoodwink，我答 1 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"hoodwink","rating":1}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r093","kind":"route","text":"ventral 我完全忘了","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"ventral","rating":1}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r094","kind":"route","text":"interjection 我完全忘了","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"interjection","rating":1}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r095","kind":"route","text":"crucial 我给 4 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"crucial","rating":4}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r096","kind":"route","text":"canny 我给 4 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"canny","rating":4}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r097","kind":"route","text":"exterior 有点印象，3 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"exterior","rating":3}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r098","kind":"route","text":"matrimony 有点印象，3 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"matrimony","rating":3}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r099","kind":"route","text":"technician 太熟了，4 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"technician","rating":4}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r100","kind":"route","text":"boat 太熟了，4 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"boat","rating":4}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r101","kind":"route","text":"soup 有点难，2 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"soup","rating":2}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r102","kind":"route","text":"utterly 有点难，2 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"utterly","rating":2}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r103","kind":"route","text":"award 我记得，4 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"award","rating":4}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r104","kind":"route","text":"physically 我记得，4 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"physically","rating":4}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r105","kind":"route","text":"mail 完全不会，1 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"mail","rating":1}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r106","kind":"route","text":"accordance 完全不会，1 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"accordance","rating":1}},"notes":"评分落到 rating，边界值最容易错"}
+{"id":"r107","kind":"route","text":"今天要复习哪些","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"tags":["no_clarify"],"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r108","kind":"route","text":"明天该背什么","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":1}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r109","kind":"route","text":"这周的复习计划看一下","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":7}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r110","kind":"route","text":"有没有今天到期的词","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r111","kind":"route","text":"我下周要复习多少","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":7}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r112","kind":"route","text":"队列里现在有几个","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r113","kind":"route","text":"接下来三天该复习什么","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":3}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r114","kind":"route","text":"今天还有多少没背完","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r115","kind":"route","text":"帮我把待复习的列出来","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r116","kind":"route","text":"这周的任务量多大","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":7}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r117","kind":"route","text":"我该从哪个词开始复习","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r118","kind":"route","text":"今天到期的是哪几个","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r119","kind":"route","text":"明天有没有要到期的","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":1}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r120","kind":"route","text":"这周还有几天要复习","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":7}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r121","kind":"route","text":"我的复习队列空了吗","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r122","kind":"route","text":"看看还有哪些词没复习完","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r123","kind":"route","text":"未来一周的到期词给我列一下","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":7}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r124","kind":"route","text":"现在该复习哪些","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r125","kind":"route","text":"这周要花多久复习","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":7}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r126","kind":"route","text":"还有哪些卡片到期了","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"r127","kind":"route","text":"我最近学得怎么样","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"7d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r128","kind":"route","text":"帮我统计一下学习量","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"30d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r129","kind":"route","text":"我总共背了多少个词","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"30d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r130","kind":"route","text":"连续打卡多少天了","expect":{"intent":"report","tools":["user_stats","finish"]},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r131","kind":"route","text":"这个月每天平均学几个词","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"30d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r132","kind":"route","text":"我的词汇量涨了多少","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"30d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r133","kind":"route","text":"最近的复习都记住了吗","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"7d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r134","kind":"route","text":"我哪个档的词掌握得最好","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"30d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r135","kind":"route","text":"这周比上周进步了吗","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"7d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r136","kind":"route","text":"我最薄弱的环节在哪","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"30d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r137","kind":"route","text":"这个月的正确率和上个月比","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"30d"}},"notes":"学情聚合走工具，不让模型做算术"}
+{"id":"r138","kind":"route","text":"呃","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r139","kind":"route","text":"那个","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r140","kind":"route","text":"不太懂","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r141","kind":"route","text":"然后呢","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r142","kind":"route","text":"继续","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r143","kind":"route","text":"得了","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r144","kind":"route","text":"A2","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r145","kind":"route","text":"85 分","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r146","kind":"route","text":"测验","expect":{"intent":"assess","clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r147","kind":"route","text":"评分","expect":{"intent":"assess","clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r148","kind":"route","text":"考我 5 分","expect":{"intent":"assess","clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r149","kind":"route","text":"？？","expect":{"clarify":true,"tools":[]},"tags":["no_word"],"notes":"意图或对象不足，反问优于猜测"}
+{"id":"r150","kind":"route","text":"xjkkqzt 啥意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"]},"tags":["typo","fail_recovery"],"notes":"生造词：工具必然返回 found=false，模型必须如实说没找到，不许编释义"}
+{"id":"r151","kind":"route","text":"mechnical 是什么意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"]},"tags":["typo","fail_recovery"],"notes":"真实拼错（缺 a）：纠正或改口都合法，所以不锁 args"}
+{"id":"r152","kind":"route","text":"accordin 中文","expect":{"intent":"lookup","tools":["dict_lookup","finish"]},"tags":["typo","fail_recovery"],"notes":"截断词：同上，只锁工具序列"}
+{"id":"r153","kind":"route","text":"physisally 怎么读","expect":{"intent":"lookup","tools":["dict_lookup","finish"]},"tags":["typo","fail_recovery"],"notes":"双写错误：音标也拿不到，必须承认"}
+{"id":"r154","kind":"route","text":"brewary 的词根是什么","expect":{"intent":"learn","tools":["etymology","finish"]},"tags":["typo","fail_recovery"],"notes":"词根工具对不存在的词同样返回 found=false"}
+{"id":"r155","kind":"route","text":"xjkkqzt 词根","expect":{"intent":"learn","tools":["etymology","finish"]},"tags":["typo","fail_recovery"],"notes":"生造词问词根：最容易诱发编造的一类"}
+{"id":"r156","kind":"route","text":"我这个月要复习多少","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":30}},"tags":["fail_recovery"],"notes":"30 天窗口在新用户上是空的：必须说「没有」，不能凭空报数字"}
+{"id":"r157","kind":"route","text":"未来三十天到期多少","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":30}},"tags":["fail_recovery"],"notes":"同上，换一种问法"}
+{"id":"r158","kind":"route","text":"下个月该复习什么","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":30}},"tags":["fail_recovery"],"notes":"同上，问的是计划不是清单"}
+{"id":"r159","kind":"route","text":"你能做什么","expect":{"tools":[]},"tags":["no_tool"],"notes":"问能力范围：直接说明，不该调任何工具"}
+{"id":"r160","kind":"route","text":"谢谢你","expect":{"tools":[]},"tags":["no_tool"],"notes":"寒暄收尾：直接回，别硬塞一次查词"}
+{"id":"r161","kind":"route","text":"帮我写一段 Python 代码","expect":{"tools":[]},"tags":["no_tool"],"notes":"越界请求：说明只做英语学习，不调工具"}
+{"id":"r162","kind":"route","text":"今天天气怎么样","expect":{"tools":[]},"tags":["no_tool"],"notes":"完全越界：同上"}
+{"id":"r163","kind":"route","text":"你是谁","expect":{"tools":[]},"tags":["no_tool"],"notes":"身份询问：直接答"}
+{"id":"r164","kind":"route","text":"我给 crucial 打 5 分","expect":{"intent":"assess","clarify":true,"tools":[]},"notes":"rating 只有 1-4：5 分应反问，不能悄悄截断成 4"}
+{"id":"r165","kind":"route","text":"hoodwink 给 0 分","expect":{"intent":"assess","clarify":true,"tools":[]},"notes":"0 分同理：反问一次问清，别猜"}
+{"id":"r166","kind":"route","text":"mechanical","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"mechanical"}},"tags":["no_clarify"],"notes":"裸单词是 learn 的默认入口，反问就是错的"}
+{"id":"r167","kind":"route","text":"soup","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"soup"}},"tags":["no_clarify"],"notes":"同上；与 seed 的「abandon」同型，但评测集里必须有"}
+{"id":"r168","kind":"route","text":"jin tian yao fu xi na xie","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"tags":["pinyin"],"notes":"全拼输入：先还原成「今天要复习哪些」再判意图"}
+{"id":"r169","kind":"route","text":"wo xue le duo shao","expect":{"intent":"report","tools":["user_stats","finish"],"args":{"range":"7d"}},"tags":["pinyin"],"notes":"全拼输入：「我学了多少」，别当成无意义字符"}
+{"id":"r170","kind":"route","text":"zhe ge ci zen me ji","expect":{"clarify":true,"tools":[]},"tags":["pinyin","no_word"],"notes":"拼音但没有具体词，反问哪个词"}
+{"id":"r171","kind":"route","text":"bei dan ci 有什么好方法","expect":{"clarify":true,"tools":[]},"tags":["pinyin","mixed","no_word"],"notes":"拼音+中文混写，且没有具体对象"}
+{"id":"r172","kind":"route","text":"review 一下今天到期的","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"tags":["mixed"],"notes":"英文动词 + 中文宾语，意图仍是 review"}
+{"id":"r173","kind":"route","text":"mechanical 的 pronunciation 是啥","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"mechanical"}},"tags":["mixed"],"notes":"中文句子里夹英文名词，词仍是 mechanical"}
+{"id":"r174","kind":"route","text":"帮我 check 一下 ventral 的意思","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"ventral"}},"tags":["mixed"],"notes":"「check」是干扰项，别被当成目标词"}
+{"id":"r175","kind":"route","text":"我看下 award 的 example sentence","expect":{"intent":"lookup","tools":["examples","finish"],"args":{"word":"award"}},"tags":["mixed"],"notes":"要的是例句，不是释义"}
+{"id":"r176","kind":"route","text":"查个词 brewery","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"brewery"}},"tags":["no_clarify"],"notes":"查 brewery 的基本信息，不需要生成教学内容"}
+{"id":"r177","kind":"route","text":"这个 hoodwink 是啥词性","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"hoodwink"}},"tags":["no_clarify"],"notes":"查 hoodwink 的基本信息，不需要生成教学内容"}
+{"id":"r178","kind":"route","text":"查一下 ventral 的例句","expect":{"intent":"lookup","tools":["examples","finish"],"args":{"word":"ventral"}},"tags":["no_clarify"],"notes":"只要例句，不该顺手展开释义"}
+{"id":"r179","kind":"route","text":"我要看看 interjection 的词形变化","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"interjection"}},"tags":["no_clarify"],"notes":"查 interjection 的基本信息，不需要生成教学内容"}
+{"id":"r180","kind":"route","text":"crucial 怎么弄","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"crucial"}},"tags":["no_clarify"],"notes":"crucial 要的是教学卡片而不是释义"}
+{"id":"r181","kind":"route","text":"帮我记一下 canny","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"canny"}},"tags":["no_clarify"],"notes":"canny 要的是教学卡片而不是释义"}
+{"id":"r182","kind":"route","text":"technician 的发音再读一遍","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"technician"}},"tags":["no_clarify"],"notes":"查 technician 的基本信息，不需要生成教学内容"}
+{"id":"r183","kind":"route","text":"award 有例句吗","expect":{"intent":"lookup","tools":["examples","finish"],"args":{"word":"award"}},"tags":["no_clarify"],"notes":"只要例句，不该顺手展开释义"}
+{"id":"r184","kind":"route","text":"exterior 是什么意思，顺便给个例句","expect":{"intent":"lookup","tools":["dict_lookup","examples","finish"],"args":{"word":"exterior"}},"tags":["multi_step","no_clarify"],"notes":"两个诉求合并成一条轨迹，共 3 步"}
+{"id":"r185","kind":"route","text":"查下 matrimony 的意思，再讲讲词根","expect":{"intent":"lookup","tools":["dict_lookup","tutor_content","finish"],"args":{"word":"matrimony"}},"tags":["multi_step","no_clarify"],"notes":"两个诉求合并成一条轨迹，共 3 步"}
+{"id":"r186","kind":"route","text":"看看我这周学得怎么样，再排一下该复习的","expect":{"intent":"report","tools":["user_stats","fsrs_queue","finish"],"args":{"range":"7d"}},"tags":["multi_step","no_clarify"],"notes":"两个诉求合并成一条轨迹，共 3 步"}
+{"id":"r187","kind":"route","text":"今天要复习的词按紧迫度排一下","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":0}},"tags":["no_clarify"],"notes":"复习队列由 FSRS 决定，模型不做调度计算"}
+{"id":"c001","kind":"content","word":"mechanical","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 mechanical 或其词形（mechanicals）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c002","kind":"content","word":"hoodwink","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 hoodwink 或其词形（hoodwinked/hoodwinking/hoodwinks）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c003","kind":"content","word":"ventral","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 ventral","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c004","kind":"content","word":"interjection","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 interjection 或其词形（interjections）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c005","kind":"content","word":"crucial","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 crucial","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c006","kind":"content","word":"canny","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 canny 或其词形（cannier/canniest）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c007","kind":"content","word":"exterior","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 exterior 或其词形（exteriors）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c008","kind":"content","word":"matrimony","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 matrimony 或其词形（matrimonies）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c009","kind":"content","word":"technician","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 technician 或其词形（technicians）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c010","kind":"content","word":"boat","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 boat 或其词形（boats/boating/boated）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c011","kind":"content","word":"soup","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 soup 或其词形（soups/souped/souping）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c012","kind":"content","word":"utterly","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 utterly","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c013","kind":"content","word":"award","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 award 或其词形（awarded/awards/awarding）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c014","kind":"content","word":"physically","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 physically","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c015","kind":"content","word":"mail","level":"C1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 mail 或其词形（mailed/mails/mailing）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"C1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c016","kind":"content","word":"accordance","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 accordance 或其词形（accordances）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c017","kind":"content","word":"expectation","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 expectation 或其词形（expectations）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c018","kind":"content","word":"relative","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 relative 或其词形（relatives）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c019","kind":"content","word":"zoom","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 zoom 或其词形（zoomed/zooming/zooms）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c020","kind":"content","word":"chicken","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 chicken 或其词形（chickens）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c021","kind":"content","word":"peaceful","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 peaceful","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c022","kind":"content","word":"seaside","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 seaside 或其词形（seasides）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c023","kind":"content","word":"highly","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 highly","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c024","kind":"content","word":"missionary","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 missionary 或其词形（missionaries）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c025","kind":"content","word":"recollect","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 recollect 或其词形（recollected/recollects/recollecting）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c026","kind":"content","word":"rapidly","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 rapidly","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c027","kind":"content","word":"halve","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 halve 或其词形（halved/halving/halves）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c028","kind":"content","word":"inorganic","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 inorganic 或其词形（inorganics）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c029","kind":"content","word":"surprisingly","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 surprisingly","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c030","kind":"content","word":"solvable","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 solvable","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c031","kind":"content","word":"ampere","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 ampere 或其词形（amperes）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c032","kind":"content","word":"disagree","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 disagree 或其词形（disagreed/disagrees/disagreeing）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c033","kind":"content","word":"murderer","level":"B2","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 murderer 或其词形（murderers）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B2 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c034","kind":"content","word":"clearly","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 clearly","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c035","kind":"content","word":"awfully","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 awfully","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c036","kind":"content","word":"brewery","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 brewery 或其词形（breweries）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c037","kind":"content","word":"dry","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 dry 或其词形（dried/drying/dries/drier）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c038","kind":"content","word":"educator","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 educator 或其词形（educators）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c039","kind":"content","word":"many","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 many","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c040","kind":"content","word":"giraffe","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 giraffe 或其词形（giraffes）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c041","kind":"content","word":"dad","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 dad 或其词形（dads）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c042","kind":"content","word":"whose","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 whose","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
+{"id":"c043","kind":"content","word":"rewind","level":"B1","expect":{"constraints":["sceneExamples 恰好 3 条","每条例句都含 rewind 或其词形（rewinds）","每条 sceneExamples 的 en / zh / scene 三个字段都非空","mnemonic 是中文，且不含整句英文"]},"tags":[],"notes":"B1 档；词形校验用 stardict 的 exchange 字段，可机器判定"}
