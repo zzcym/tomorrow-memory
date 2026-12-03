@@ -43,6 +43,7 @@ from transformers import (
     AutoTokenizer,
     BitsAndBytesConfig,
     Trainer,
+    TrainerCallback,
     TrainingArguments,
 )
 
@@ -54,20 +55,24 @@ TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj",
                   "gate_proj", "up_proj", "down_proj"]
 
 
-def load_base(model_path: str, dtype=torch.bfloat16):
-    """按 arch 选类；VL 模型优先用具体类，避免 AutoModel 乱映射"""
+def load_base(model_path: str, dtype=torch.bfloat16, quant: bool = True):
+    """按 arch 选类；VL 模型优先用具体类，避免 AutoModel 乱映射
+
+    quant=True  走 4bit（省显存，适合 8~24GB 卡）
+    quant=False 走 bf16 全精度（显存够时更快，没有反量化开销）
+    """
     import transformers as T
 
-    quant = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=dtype,
-        bnb_4bit_use_double_quant=True,
-    )
     # transformers 5.x 默认会去 HF Hub 拉「kernels」预编译内核（kernels-community/*），
     # 离线/无网时会直接抛异常而不是降级。我们不需要它，显式关掉。
-    kw = dict(quantization_config=quant, torch_dtype=dtype, device_map={"": 0},
-              use_kernels=False)
+    kw = dict(torch_dtype=dtype, device_map={"": 0}, use_kernels=False)
+    if quant:
+        kw["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=dtype,
+            bnb_4bit_use_double_quant=True,
+        )
     cls = getattr(T, "Qwen3_5ForConditionalGeneration", None)
     if cls is not None:
         print("使用 Qwen3_5ForConditionalGeneration")
@@ -78,6 +83,19 @@ def load_base(model_path: str, dtype=torch.bfloat16):
             print(f"使用 {name}")
             return cls.from_pretrained(model_path, **kw)
     raise RuntimeError("找不到能加载 Qwen3.5-4B 的模型类")
+
+
+class LogToFile(TrainerCallback):
+    """把每个 logging 点写进 <out>/train_log.jsonl，终端断了也能查"""
+
+    def __init__(self, path: str):
+        self.path = path
+
+    def on_log(self, args, state, control, logs=None, **kwargs):  # noqa: ANN001
+        if not logs:
+            return
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"step": state.global_step, **logs}, ensure_ascii=False) + "\n")
 
 
 def build_labels(text: str, messages: list, tok) -> tuple[list[int], list[int]]:
@@ -129,6 +147,8 @@ def main() -> int:
     ap.add_argument("--lora-alpha", type=int, default=64)
     ap.add_argument("--lora-dropout", type=float, default=0.05)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--group-by-length", action="store_true", help="按长度分组成批，消除 padding")
+    ap.add_argument("--no-4bit", action="store_true", help="用 bf16 全精度加载（显存够时更快）")
     ap.add_argument("--max-steps", type=int, default=-1, help="冒烟用：只跑 N 步")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -149,10 +169,17 @@ def main() -> int:
     if args.limit:
         raw = raw[: args.limit]
 
+    os.makedirs(args.out, exist_ok=True)
+    log_path = os.path.join(args.out, "train_log.jsonl")
+    if os.path.exists(log_path):
+        os.remove(log_path)
+
     print("加载模型（4bit）...")
-    model = load_base(args.model)
+    model = load_base(args.model, quant=not args.no_4bit)
     model.config.use_cache = False
-    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    if not args.no_4bit:
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    print("加载方式：", "bf16 全精度" if args.no_4bit else "4bit (nf4)")
 
     # 视觉塔与 MTP 头显式冻结（PEFT 本身也只训 LoRA，这里再确认一遍）
     frozen = 0
@@ -237,6 +264,7 @@ def main() -> int:
         # Windows 的 spawn 方式无法 pickle 局部 collate 函数，必须 0 worker
         "dataloader_num_workers": 0 if os.name == "nt" else 2,
         "max_steps": args.max_steps,
+        "group_by_length": args.group_by_length,
     }
     ta_params = set(inspect.signature(TrainingArguments.__init__).parameters)
     dropped = [k for k in ta_kw if k not in ta_params]
@@ -244,8 +272,14 @@ def main() -> int:
         print(f"（当前 transformers 不支持这些参数，已忽略：{dropped}）")
     targs = TrainingArguments(**{k: v for k, v in ta_kw.items() if k in ta_params})
 
-    trainer = Trainer(model=model, args=targs, train_dataset=ds, data_collator=collate)
+    trainer = Trainer(model=model, args=targs, train_dataset=ds, data_collator=collate,
+                      callbacks=[LogToFile(log_path)])
     trainer.train()
+
+    nan_steps = [x for x in trainer.state.log_history
+                 if isinstance(x.get("loss"), float) and x["loss"] != x["loss"]]
+    if nan_steps:
+        print(f"!! 检测到 {len(nan_steps)} 个 nan loss，训练没学进去，别开全量", file=sys.stderr)
 
     if torch.cuda.is_available():
         peak = torch.cuda.max_memory_allocated() / 1024**3
