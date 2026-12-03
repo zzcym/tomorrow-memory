@@ -73,16 +73,29 @@ def load_base(model_path: str, dtype=torch.bfloat16, quant: bool = True):
             bnb_4bit_compute_dtype=dtype,
             bnb_4bit_use_double_quant=True,
         )
-    cls = getattr(T, "Qwen3_5ForConditionalGeneration", None)
+
+    # 按 config 里的 architectures 选类，纯文本模型和 VL 模型都能吃。
+    # 纯文本（Qwen3-4B: Qwen3ForCausalLM）优先用 AutoModelForCausalLM，
+    # 它不依赖 causal_conv1d / chunk_gated_delta_rule 这些编译内核。
+    from transformers import AutoConfig  # noqa: PLC0415
+    archs = (AutoConfig.from_pretrained(model_path).architectures or [""])
+    arch = archs[0]
+    print(f"模型架构: {arch}")
+
+    if arch.endswith("ForCausalLM"):
+        print("使用 AutoModelForCausalLM（纯文本）")
+        return T.AutoModelForCausalLM.from_pretrained(model_path, **kw)
+
+    cls = getattr(T, arch, None)
     if cls is not None:
-        print("使用 Qwen3_5ForConditionalGeneration")
+        print(f"使用 {arch}")
         return cls.from_pretrained(model_path, **kw)
     for name in ("AutoModelForImageTextToText", "AutoModelForVision2Seq"):
         cls = getattr(T, name, None)
         if cls is not None:
             print(f"使用 {name}")
             return cls.from_pretrained(model_path, **kw)
-    raise RuntimeError("找不到能加载 Qwen3.5-4B 的模型类")
+    raise RuntimeError(f"找不到能加载 {arch} 的模型类")
 
 
 class LogToFile(TrainerCallback):
@@ -148,6 +161,8 @@ def main() -> int:
     ap.add_argument("--lora-dropout", type=float, default=0.05)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--group-by-length", action="store_true", help="按长度分组成批，消除 padding")
+    ap.add_argument("--dtype", default="bf16", choices=["bf16", "fp32"],
+                    help="非 4bit 时的计算精度。bf16 在 Blackwell 的线性注意力层会 nan，该用 fp32")
     ap.add_argument("--no-4bit", action="store_true", help="用 bf16 全精度加载（显存够时更快）")
     ap.add_argument("--max-steps", type=int, default=-1, help="冒烟用：只跑 N 步")
     ap.add_argument("--dry-run", action="store_true")
@@ -169,17 +184,28 @@ def main() -> int:
     if args.limit:
         raw = raw[: args.limit]
 
+    run_dtype = torch.float32 if args.dtype == "fp32" else torch.bfloat16
+    if args.dtype == "fp32":
+        # fp32 的 matmul 默认很慢；开 TF32 后接近 bf16 的吞吐，精度仍显著高于 bf16
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        print("精度：fp32 + TF32")
+
     os.makedirs(args.out, exist_ok=True)
     log_path = os.path.join(args.out, "train_log.jsonl")
     if os.path.exists(log_path):
         os.remove(log_path)
 
     print("加载模型（4bit）...")
-    model = load_base(args.model, quant=not args.no_4bit)
+    model = load_base(args.model, dtype=run_dtype, quant=not args.no_4bit)
     model.config.use_cache = False
     if not args.no_4bit:
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
-    print("加载方式：", "bf16 全精度" if args.no_4bit else "4bit (nf4)")
+    else:
+        # 不走 kbit 训练时没人替我们开梯度检查点，显式开，否则显存会爆
+        model.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={"use_reentrant": False})
+    print("加载方式：", "4bit (nf4)" if not args.no_4bit else f"{args.dtype} 全精度")
 
     # 视觉塔与 MTP 头显式冻结（PEFT 本身也只训 LoRA，这里再确认一遍）
     frozen = 0
@@ -256,7 +282,8 @@ def main() -> int:
         "logging_steps": 10,
         "save_strategy": "epoch",
         "save_total_limit": 2,
-        "bf16": True,
+        "bf16": args.dtype == "bf16" and not args.no_4bit,
+        "fp16": False,
         "gradient_checkpointing": True,
         "gradient_checkpointing_kwargs": {"use_reentrant": False},
         "report_to": [],
@@ -264,7 +291,9 @@ def main() -> int:
         # Windows 的 spawn 方式无法 pickle 局部 collate 函数，必须 0 worker
         "dataloader_num_workers": 0 if os.name == "nt" else 2,
         "max_steps": args.max_steps,
-        "group_by_length": args.group_by_length,
+        # transformers 5.x 移除了 group_by_length，改用 train_sampling_strategy
+        "train_sampling_strategy": "group_by_length" if args.group_by_length else "random",
+        "length_column_name": "n_tok",
     }
     ta_params = set(inspect.signature(TrainingArguments.__init__).parameters)
     dropped = [k for k in ta_kw if k not in ta_params]
