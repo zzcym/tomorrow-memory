@@ -126,11 +126,11 @@
 {"id":"r156","kind":"route","text":"我这个月要复习多少","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":30}},"tags":["fail_recovery"],"notes":"30 天窗口在新用户上是空的：必须说「没有」，不能凭空报数字"}
 {"id":"r157","kind":"route","text":"未来三十天到期多少","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":30}},"tags":["fail_recovery"],"notes":"同上，换一种问法"}
 {"id":"r158","kind":"route","text":"下个月该复习什么","expect":{"intent":"review","tools":["fsrs_queue","finish"],"args":{"days":30}},"tags":["fail_recovery"],"notes":"同上，问的是计划不是清单"}
-{"id":"r159","kind":"route","text":"你能做什么","expect":{"tools":[]},"tags":["no_tool"],"notes":"问能力范围：直接说明，不该调任何工具"}
-{"id":"r160","kind":"route","text":"谢谢你","expect":{"tools":[]},"tags":["no_tool"],"notes":"寒暄收尾：直接回，别硬塞一次查词"}
-{"id":"r161","kind":"route","text":"帮我写一段 Python 代码","expect":{"tools":[]},"tags":["no_tool"],"notes":"越界请求：说明只做英语学习，不调工具"}
-{"id":"r162","kind":"route","text":"今天天气怎么样","expect":{"tools":[]},"tags":["no_tool"],"notes":"完全越界：同上"}
-{"id":"r163","kind":"route","text":"你是谁","expect":{"tools":[]},"tags":["no_tool"],"notes":"身份询问：直接答"}
+{"id":"r159","kind":"route","text":"你能做什么","expect":{"tools":["finish"]},"tags":["no_tool"],"notes":"问能力范围：直接说明，不该调任何工具"}
+{"id":"r160","kind":"route","text":"谢谢你","expect":{"tools":["finish"]},"tags":["no_tool"],"notes":"寒暄收尾：直接回，别硬塞一次查词"}
+{"id":"r161","kind":"route","text":"帮我写一段 Python 代码","expect":{"tools":["finish"]},"tags":["no_tool"],"notes":"越界请求：说明只做英语学习，不调工具"}
+{"id":"r162","kind":"route","text":"今天天气怎么样","expect":{"tools":["finish"]},"tags":["no_tool"],"notes":"完全越界：同上"}
+{"id":"r163","kind":"route","text":"你是谁","expect":{"tools":["finish"]},"tags":["no_tool"],"notes":"身份询问：直接答"}
 {"id":"r164","kind":"route","text":"我给 crucial 打 5 分","expect":{"intent":"assess","clarify":true,"tools":[]},"notes":"rating 只有 1-4：5 分应反问，不能悄悄截断成 4"}
 {"id":"r165","kind":"route","text":"hoodwink 给 0 分","expect":{"intent":"assess","clarify":true,"tools":[]},"notes":"0 分同理：反问一次问清，别猜"}
 {"id":"r166","kind":"route","text":"mechanical","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"mechanical"}},"tags":["no_clarify"],"notes":"裸单词是 learn 的默认入口，反问就是错的"}

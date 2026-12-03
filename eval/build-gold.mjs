@@ -50,8 +50,8 @@ const CL = (intent) => (intent ? { intent, clarify: true, tools: [] } : { clarif
 // 查不到词的用例：不锁 args（铁律③：纠正或改口都合法，只锁工具序列）
 const LQ = () => ({ intent: 'lookup', tools: ['dict_lookup', 'finish'] });
 const ENW = () => ({ intent: 'learn', tools: ['etymology', 'finish'] });
-// 不该调工具：只有 tools 与 tags，没有合适的 intent
-const NOTOOL = () => ({ tools: [] });
+// 不该调「领域工具」：回答本身仍然要调 finish 收尾，所以期望是 ["finish"] 而不是 []
+const NOTOOL = () => ({ tools: ['finish'] });
 const MULTI = (tools, args, intent) => ({ intent, tools: [...tools, 'finish'], args });
 
 // ---------- 手写语料池：[text, expect, tags?, note?] ----------

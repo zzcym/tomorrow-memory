@@ -40,6 +40,19 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 
 // ============================================================
+// 先加载 .env（scripts 用 node 直接跑，不经过 dotenv）
+// ============================================================
+{
+  const envPath = join(ROOT, ".env");
+  if (existsSync(envPath)) {
+    for (const line of readFileSync(envPath, "utf8").split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    }
+  }
+}
+
+// ============================================================
 // 参数
 // ============================================================
 const argv = process.argv.slice(2);
@@ -234,6 +247,11 @@ async function chat(messages, { tools = true } = {}) {
     temperature: TEMPERATURE,
   };
   if (tools) { body.tools = TOOL_SCHEMA; body.tool_choice = 'auto'; }
+  // DeepSeek 的 thinking 默认开启；带 tools 时要求回传 reasoning_content，本 runner 不支持。
+  // 关掉既避免 400，也让基线口径和 build_sft.py 的蒸馏一致。
+  if (/deepseek/i.test(BASE_URL) || /deepseek/i.test(MODEL)) {
+    body.thinking = { type: 'disabled' };
+  }
   const res = await fetch(`${BASE_URL.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {}) },
