@@ -96,8 +96,11 @@ mobile-memory/tmword-*.apk.idsig
 # 训练环境与产物（体积大、可重建）
 .venv-train/
 .venv*/
-training/data/
+training/data/*
+!training/data/*.py
 training/outputs/
+# 基座模型权重（8.7GB，可重新下载）
+training/models/
 # 评测运行产物（eval/run.mjs 的输出，可重建）
 eval/results/
 *.safetensors

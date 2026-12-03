@@ -1,0 +1,268 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""
+training/sft.py —— Qwen3.5-4B QLoRA SFT
+
+为什么不用 TRL 的 SFTTrainer
+----------------------------
+Qwen3.5-4B 是 **多模态** 模型（architectures = Qwen3_5ForConditionalGeneration，
+带 visual tower 和 mtp 多token预测头）。TRL 的 SFTTrainer 对 VL 模型的
+processor/collator 处理随版本漂移很厉害，而我们要做的只是「纯文本、只对 assistant
+算 loss」这一件简单的事。所以这里直接用 transformers 的 Trainer + peft，
+行为完全可控。
+
+权重结构（实测）
+----------------
+    model.language_model.*   426 个张量   <- LoRA 挂这里
+    model.visual.*           297 个张量   <- 冻结
+    mtp.*                     14 个张量   <- 冻结（推理用不到）
+
+用法
+----
+    python training/sft.py --data training/data/sft.jsonl --dry-run   # 只验证标签掩码
+    python training/sft.py --data training/data/sft.jsonl --epochs 3  # 正式训练
+
+产出
+----
+    training/outputs/sft-lora/      adapter + tokenizer
+    training/outputs/sft-lora/train_meta.json
+"""
+from __future__ import annotations
+
+import argparse
+import inspect
+import json
+import math
+import os
+import sys
+
+import torch
+from datasets import Dataset
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from transformers import (
+    AutoTokenizer,
+    BitsAndBytesConfig,
+    Trainer,
+    TrainingArguments,
+)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_MODEL = os.path.join(ROOT, "training", "models", "Qwen3.5-4B")
+DEFAULT_OUT = os.path.join(ROOT, "training", "outputs", "sft-lora")
+
+TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj",
+                  "gate_proj", "up_proj", "down_proj"]
+
+
+def load_base(model_path: str, dtype=torch.bfloat16):
+    """按 arch 选类；VL 模型优先用具体类，避免 AutoModel 乱映射"""
+    import transformers as T
+
+    quant = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=dtype,
+        bnb_4bit_use_double_quant=True,
+    )
+    kw = dict(quantization_config=quant, torch_dtype=dtype, device_map={"": 0})
+    cls = getattr(T, "Qwen3_5ForConditionalGeneration", None)
+    if cls is not None:
+        print("使用 Qwen3_5ForConditionalGeneration")
+        return cls.from_pretrained(model_path, **kw)
+    for name in ("AutoModelForImageTextToText", "AutoModelForVision2Seq"):
+        cls = getattr(T, name, None)
+        if cls is not None:
+            print(f"使用 {name}")
+            return cls.from_pretrained(model_path, **kw)
+    raise RuntimeError("找不到能加载 Qwen3.5-4B 的模型类")
+
+
+def build_labels(text: str, messages: list, tok) -> tuple[list[int], list[int]]:
+    """整段对话编码一次，然后只让 assistant 段的 token 参与 loss。
+
+    做法：先在渲染后的文本里按顺序定位每条 assistant 内容的字符区间
+    （用移动游标避免重复串误定位），再用 offset_mapping 把字符区间映射到 token。
+    """
+    enc = tok(text, add_special_tokens=False, return_offsets_mapping=True)
+    ids = enc["input_ids"]
+    offsets = enc["offset_mapping"]
+    labels = [-100] * len(ids)
+
+    cursor = 0
+    spans = []
+    for m in messages:
+        if m["role"] != "assistant":
+            continue
+        content = m["content"]
+        idx = text.find(content, cursor)
+        if idx < 0:
+            continue
+        spans.append((idx, idx + len(content)))
+        cursor = idx + len(content)
+    if not spans:
+        return ids, labels
+
+    for i, (s, e) in enumerate(offsets):
+        if s == e:          # 特殊 token
+            continue
+        for (ss, ee) in spans:
+            if s >= ss and e <= ee:
+                labels[i] = ids[i]
+                break
+    return ids, labels
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--data", default=os.path.join(ROOT, "training", "data", "sft.jsonl"))
+    ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--epochs", type=float, default=3)
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--max-length", type=int, default=2048)
+    ap.add_argument("--batch", type=int, default=1)
+    ap.add_argument("--grad-accum", type=int, default=16)
+    ap.add_argument("--lora-r", type=int, default=32)
+    ap.add_argument("--lora-alpha", type=int, default=64)
+    ap.add_argument("--lora-dropout", type=float, default=0.05)
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--max-steps", type=int, default=-1, help="冒烟用：只跑 N 步")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    if not os.path.isdir(args.model):
+        print(f"找不到模型目录 {args.model}", file=sys.stderr)
+        return 1
+
+    tok = AutoTokenizer.from_pretrained(args.model)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+
+    raw = [json.loads(l) for l in open(args.data, encoding="utf-8") if l.strip()]
+    # 过滤坏样本：只有 finish 而没有实际工具动作的轨迹
+    before = len(raw)
+    raw = [r for r in raw if len(r["meta"]["tools"]) >= 2]
+    print(f"读取 {before} 条，过滤掉 {before - len(raw)} 条单步样本，剩 {len(raw)} 条")
+    if args.limit:
+        raw = raw[: args.limit]
+
+    print("加载模型（4bit）...")
+    model = load_base(args.model)
+    model.config.use_cache = False
+    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+
+    # 视觉塔与 MTP 头显式冻结（PEFT 本身也只训 LoRA，这里再确认一遍）
+    frozen = 0
+    for name, p in model.named_parameters():
+        if name.startswith("model.visual") or name.startswith("mtp"):
+            p.requires_grad = False
+            frozen += 1
+    print(f"显式冻结 {frozen} 个视觉/MTP 参数张量")
+
+    lora = LoraConfig(
+        r=args.lora_r, lora_alpha=args.lora_alpha, lora_dropout=args.lora_dropout,
+        bias="none", task_type="CAUSAL_LM", target_modules=TARGET_MODULES,
+    )
+    model = get_peft_model(model, lora)
+    model.print_trainable_parameters()
+
+    # ---- 预处理：渲染 + 掩码 ----
+    def to_example(rec):
+        text = tok.apply_chat_template(rec["messages"], tokenize=False,
+                                       add_generation_prompt=False)
+        ids, labels = build_labels(text, rec["messages"], tok)
+        if len(ids) > args.max_length:
+            ids = ids[: args.max_length]
+            labels = labels[: args.max_length]
+        return {"input_ids": ids, "labels": labels, "n_tok": len(ids)}
+
+    ds = Dataset.from_list(raw).map(to_example, remove_columns=["messages", "meta"])
+    before_f = len(ds)
+    # 截断后可能整段都是 -100（例如 seq 太小，assistant 段被切掉）。
+    # 这种样本对 loss 毫无贡献，留着只会让 loss 恒等于 0，必须剔除。
+    ds = ds.filter(lambda x: any(l != -100 for l in x["labels"]))
+    print(f"样本 {len(ds)} 条（截断后无监督 token 剔除 {before_f - len(ds)} 条）")
+    if len(ds) == 0:
+        print("!! 没有任何可用样本：max_length 太小，系统提示本身就吃掉了全部长度", file=sys.stderr)
+        return 3
+
+    if args.dry_run:
+        ex = ds[0]
+        n_sup = sum(1 for l in ex["labels"] if l != -100)
+        print("\n=== dry-run ===")
+        print("首条 token 数:", len(ex["input_ids"]), "参与 loss 的 token:", n_sup)
+        print("解码受训片段：")
+        print(repr(tok.decode([t for t, l in zip(ex["input_ids"], ex["labels"]) if l != -100])[:300]))
+        return 0
+
+    def collate(batch):
+        maxlen = max(len(b["input_ids"]) for b in batch)
+        input_ids, labels, attn = [], [], []
+        for b in batch:
+            pad = maxlen - len(b["input_ids"])
+            input_ids.append(b["input_ids"] + [tok.pad_token_id] * pad)
+            labels.append(b["labels"] + [-100] * pad)
+            attn.append([1] * len(b["input_ids"]) + [0] * pad)
+        return {
+            "input_ids": torch.tensor(input_ids),
+            "labels": torch.tensor(labels),
+            "attention_mask": torch.tensor(attn),
+        }
+
+    # transformers 5.x 删掉了 warmup_ratio（只剩 warmup_steps），这里按签名自适应，
+    # 免得每次升版都被打断。
+    steps_planned = math.ceil(len(ds) * args.epochs / max(1, args.batch * args.grad_accum))
+    if args.max_steps and args.max_steps > 0:
+        steps_planned = args.max_steps
+    ta_kw = {
+        "output_dir": args.out,
+        "num_train_epochs": args.epochs,
+        "per_device_train_batch_size": args.batch,
+        "gradient_accumulation_steps": args.grad_accum,
+        "learning_rate": args.lr,
+        "lr_scheduler_type": "cosine",
+        "warmup_ratio": 0.03,
+        "warmup_steps": max(1, int(steps_planned * 0.03)),
+        "logging_steps": 10,
+        "save_strategy": "epoch",
+        "save_total_limit": 2,
+        "bf16": True,
+        "gradient_checkpointing": True,
+        "gradient_checkpointing_kwargs": {"use_reentrant": False},
+        "report_to": [],
+        "remove_unused_columns": False,
+        # Windows 的 spawn 方式无法 pickle 局部 collate 函数，必须 0 worker
+        "dataloader_num_workers": 0 if os.name == "nt" else 2,
+        "max_steps": args.max_steps,
+    }
+    ta_params = set(inspect.signature(TrainingArguments.__init__).parameters)
+    dropped = [k for k in ta_kw if k not in ta_params]
+    if dropped:
+        print(f"（当前 transformers 不支持这些参数，已忽略：{dropped}）")
+    targs = TrainingArguments(**{k: v for k, v in ta_kw.items() if k in ta_params})
+
+    trainer = Trainer(model=model, args=targs, train_dataset=ds, data_collator=collate)
+    trainer.train()
+
+    if torch.cuda.is_available():
+        peak = torch.cuda.max_memory_allocated() / 1024**3
+        reserved = torch.cuda.max_memory_reserved() / 1024**3
+        print(f"\n显存峰值 allocated {peak:.2f} GB / reserved {reserved:.2f} GB")
+
+    os.makedirs(args.out, exist_ok=True)
+    model.save_pretrained(args.out)
+    tok.save_pretrained(args.out)
+    json.dump({
+        "base_model": args.model, "data": args.data, "n": len(ds),
+        "epochs": args.epochs, "lr": args.lr, "max_length": args.max_length,
+        "lora": {"r": args.lora_r, "alpha": args.lora_alpha, "dropout": args.lora_dropout,
+                 "targets": TARGET_MODULES},
+        "batch": args.batch, "grad_accum": args.grad_accum,
+    }, open(os.path.join(args.out, "train_meta.json"), "w", encoding="utf-8"),
+        ensure_ascii=False, indent=2)
+    print(f"完成，adapter 在 {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
