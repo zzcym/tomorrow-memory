@@ -64,7 +64,10 @@ def load_base(model_path: str, dtype=torch.bfloat16):
         bnb_4bit_compute_dtype=dtype,
         bnb_4bit_use_double_quant=True,
     )
-    kw = dict(quantization_config=quant, torch_dtype=dtype, device_map={"": 0})
+    # transformers 5.x 默认会去 HF Hub 拉「kernels」预编译内核（kernels-community/*），
+    # 离线/无网时会直接抛异常而不是降级。我们不需要它，显式关掉。
+    kw = dict(quantization_config=quant, torch_dtype=dtype, device_map={"": 0},
+              use_kernels=False)
     cls = getattr(T, "Qwen3_5ForConditionalGeneration", None)
     if cls is not None:
         print("使用 Qwen3_5ForConditionalGeneration")
