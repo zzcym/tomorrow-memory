@@ -148,3 +148,7 @@ mobile-memory/docs/
 
 # 本地 APK 分发放置区（GET /api/download/<file> 的默认根，服务器上由 DATA_DIR/downloads 承载）
 /downloads/
+
+# Python ����
+__pycache__/
+*.pyc
