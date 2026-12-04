@@ -131,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True, help="基座模型目录")
-    ap.add_argument("--adapter", required=True, help="LoRA adapter 目录")
+    ap.add_argument("--adapter", default="", help="LoRA adapter 目录；留空则只跑基座（做对照用）")
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--max-length", type=int, default=2048)
@@ -152,9 +152,12 @@ def main() -> int:
         use_kernels=False,
     )
 
-    print(f"加载 LoRA adapter: {args.adapter}")
-    from peft import PeftModel  # noqa: PLC0415
-    MODEL = PeftModel.from_pretrained(MODEL, args.adapter)
+    if args.adapter:
+        print(f"加载 LoRA adapter: {args.adapter}")
+        from peft import PeftModel  # noqa: PLC0415
+        MODEL = PeftModel.from_pretrained(MODEL, args.adapter)
+    else:
+        print("未指定 adapter：只跑基座（对照组）")
     MODEL.eval()
     MODEL.config.use_cache = True
 
