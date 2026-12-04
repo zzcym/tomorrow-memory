@@ -41,10 +41,32 @@ LOCK = threading.Lock()
 STATS = {"requests": 0, "prompt_tokens": 0, "output_tokens": 0}
 
 
+def normalize_messages(messages: list) -> list:
+    """把 OpenAI 风格的消息改写成训练时见过的样子。
+
+    训练数据里工具结果是以 user 轮、带「工具返回：」前缀传的，assistant 轮
+    只有纯文本（没有 tool_calls 结构）。而 OpenAI 协议用的是 role=tool 和
+    tool_calls —— 模型没见过这两种形态，会不知道该怎么继续。
+    这里统一改回去，保证训练/推理逐字一致。
+    """
+    out = []
+    for m in messages:
+        role = m.get("role")
+        content = m.get("content") or ""
+        if role == "tool":
+            out.append({"role": "user", "content": "工具返回：" + content})
+        elif role == "assistant":
+            # 丢掉 tool_calls，只保留正文（训练时也是这样）
+            out.append({"role": "assistant", "content": content})
+        else:
+            out.append({"role": role, "content": content})
+    return out
+
+
 def build_prompt(messages: list) -> str:
     """渲染成模型训练时用的那种对话格式"""
     return TOKENIZER.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=True)
+        normalize_messages(messages), tokenize=False, add_generation_prompt=True)
 
 
 def generate(messages: list, max_new_tokens: int = 512, temperature: float = 0.0) -> tuple[str, int, int]:
