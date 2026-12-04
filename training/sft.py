@@ -177,10 +177,24 @@ def main() -> int:
         tok.pad_token = tok.eos_token
 
     raw = [json.loads(l) for l in open(args.data, encoding="utf-8") if l.strip()]
-    # 过滤坏样本：只有 finish 而没有实际工具动作的轨迹
+    # 过滤坏样本：只有 finish 而没有实际工具动作的轨迹。
+    # 但下面两类是合法的一条动作轨迹，不能一起砍掉：
+    #   content  没有工具，本身就是「直接产出卡片」
+    #   clarify  正解就是单个 ask_user（反问）
+    def _keep(r):
+        m = r["meta"]
+        if m.get("kind") == "content":
+            return True
+        tools = m.get("tools") or []
+        if tools == ["ask_user"]:
+            return True
+        return len(tools) >= 2
+
     before = len(raw)
-    raw = [r for r in raw if len(r["meta"]["tools"]) >= 2]
-    print(f"读取 {before} 条，过滤掉 {before - len(raw)} 条单步样本，剩 {len(raw)} 条")
+    raw = [r for r in raw if _keep(r)]
+    n_content = sum(1 for r in raw if r["meta"].get("kind") == "content")
+    print(f"读取 {before} 条，过滤掉 {before - len(raw)} 条坏样本，剩 {len(raw)} 条"
+          f"（其中 content {n_content} 条）")
     if args.limit:
         raw = raw[: args.limit]
 
