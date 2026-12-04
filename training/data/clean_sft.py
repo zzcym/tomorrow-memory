@@ -47,9 +47,10 @@ def main() -> int:
         if meta.get("kind") == "content":        # 内容生成没有工具，单独一类
             return None
         tools = meta.get("tools") or []
-        # 意图不明时 [ask_user] 就是正解：基座本来会反问，砍掉会把已有能力训没
+        # 意图不明时 [ask_user] 就是正解：基座本来会反问，砍掉会把已有能力训没。
+        # 但普通任务上反问是错的（教师偶尔多此一举），这种要丢。
         if tools == ["ask_user"]:
-            return None
+            return None if meta.get("intent") == "clarify" else "wrong_ask"
         if len(tools) < 2:                       # 只有 finish，什么工具都没调
             return "single_step"
         if tools[-1] == "ask_user":              # 有工具动作却用反问收尾，这不是完整轨迹
