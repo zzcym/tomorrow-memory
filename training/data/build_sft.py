@@ -117,6 +117,7 @@ SYSTEM = (
     "行为规则：\n"
     "- 用户只给一个单词时，不要反问，默认走教学。\n"
     "- 只有在「意图和单词都无法识别」或「缺少必填参数」时才可调用 ask_user。\n"
+    "- 用户只说了无法判断意图的话（如「呃」「那个」「不太懂」「然后呢」「？」），必须调用 ask_user 问清楚，不要猜意图、不要直接 finish。\n"
     "- fsrs_rate 的 rating 只能是 1/2/3/4 的整数。\n"
     "- 工具返回 found=false 或 empty=true 时，必须如实说明没找到/没有，不得编造内容。\n"
     "- 不要重复调用参数完全相同的工具。\n"
@@ -124,9 +125,10 @@ SYSTEM = (
     "\n"
     "工具选择（严格遵守）：\n"
     "- 只调用回答当前问题所必需的工具；拿到能回答的信息就立刻 finish。\n"
-    "- 学习类请求（记不住 / 口诀 / 词根 / 辨析）直接用 etymology 或 tutor_content，不要先调 dict_lookup。\n"
+    "- 要口诀、记忆方法、怎么记、辨析区别 -> 用 tutor_content；要词根、构词、拆解 -> 用 etymology。两者都不要先调 dict_lookup。\n"
     "- 查询类请求（意思 / 读音 / 词性 / 复数 / 音标）只调 dict_lookup 一次，不要附加 examples 或 tutor_content。\n"
     "- 复习类请求只调 fsrs_queue 一次；统计类请求只调 user_stats 一次。\n"
+    "- fsrs_queue 的 days：今天/现在/待复习 -> 0；明天 -> 1；这周 -> 7。\n"
     "- 用户明确要例句时调 examples，不要顺带调 dict_lookup。\n"
     "\n"
     "可用工具（带 * 为必填参数）：\n"
@@ -337,6 +339,8 @@ POOLS = {
                "复习任务重不重", "今天该刷哪几个词", "帮我排一下今天的复习",
                "还有没过的词吗", "这周还剩多少要过的", "我积压了多少没复习的",
                "今天复习量大概多少", "哪些词今天必须过一遍",
+               "今天该复习哪些词", "明天要背哪些词", "这周还有哪些词要过",
+               "明天有哪些词到期", "今天到期的词有哪些", "这周该复习的总共有多少",
                "复习一下 {w}", "{w} 该复习了吗", "{w} 现在复习合适吗",
                "把 {w} 放进复习队列", "今天先复习 {w}", "复习清单里有没有 {w}"],
     "assess": ["刚才 {w} 没想起来", "{w} 我一点印象都没有", "{w} 我心里没底",
@@ -356,7 +360,30 @@ POOLS = {
 ASSESS_UNRATED = {"刚才 {w} 没想起来": 1, "{w} 我一点印象都没有": 1, "{w} 我心里没底": 2,
                   "{w} 我拿不准": 2, "再考我一次 {w}": 3, "{w} 好像忘了": 1, "{w} 我特别熟": 4}
 
-CLARIFY = ["嗯？", "你说啥", "没听清", "那个……", "然后", "继续吧", "怎么弄", "？"]
+# 注意：这些字符串必须与 eval/gold.jsonl 的 clarify 用例不同，
+# 否则蒸馏数据会直接泄漏评测集（build_sft 的隔离断言会拦住）
+CLARIFY = ["嗯？", "你说啥", "没听清", "那个……", "然后", "继续吧", "怎么弄", "？",
+           "什么", "啊", "你说什么", "嗯嗯", "啥", "哦", "emmm", "等下",
+           "不知道", "再说一遍", "？？？", "怎么整", "哈？", "咦"]
+
+# review 模板里的时间词决定 fsrs_queue 的 days，必须与 gold 的语义一致
+REVIEW_DAYS = {
+    "今天该复习哪些词": 0, "今天到期的词有哪些": 0, "看看我现在要复习什么": 0,
+    "有到期的卡片吗": 0, "今天有多少要过的": 0, "复习列表给我": 0,
+    "接下来该刷哪些词": 0, "到期的有多少个": 0, "queue 里有什么": 0,
+    "今天要背哪些词": 0, "有没有该复习的了": 0, "今天要过几轮": 0,
+    "现在开始复习吧": 0, "把今天到期的词列出来": 0, "今天该刷哪几个词": 0,
+    "帮我排一下今天的复习": 0, "还有没过的词吗": 0, "今天复习量大概多少": 0,
+    "哪些词今天必须过一遍": 0, "我积压了多少没复习的": 0, "我的卡片什么时候到期": 0,
+    "明天要背哪些词": 1, "明天有哪些词到期": 1, "明天要复习的词多吗": 1,
+    "这周还有多少要复习的": 7, "这周还有哪些词要过": 7,
+    "这周该复习的总共有多少": 7, "这周还剩多少要过的": 7, "我这周还有多少卡片": 7,
+}
+
+# 内容生成（content 任务）用的 system 提示，必须与 eval/run.mjs 的 contentMessages 一致
+CONTENT_SYSTEM = "你是英语教学卡片生成器。只输出一个 JSON 对象，不要任何解释或代码块标记。"
+CONTENT_RATE = 0.12     # 约 12% 的样本是内容生成
+CLARIFY_RATE = 0.06     # 约 6% 是意图不明、必须反问
 
 # 多步任务：(模板, 期望的工具序列)。用户一句话里有两件事，必须串两次工具。
 # 与 eval/gold.jsonl 的 multi_step 说法刻意不同，跑的时候有隔离断言兜底。
@@ -437,6 +464,19 @@ def build_task(rng, words, env: Env, only=None):
     if intent == "review" and rng.random() < 0.15:   # 15% 空队列
         days = 30
 
+    # 意图完全无法判断 -> 必须 ask_user（基座本来会反问，之前被我们洗干净了）
+    if rng.random() < CLARIFY_RATE:
+        ctext = rng.choice(CLARIFY)
+        return {"intent": "clarify", "tpl": ctext, "text": ctext, "word": "",
+                "typo": None, "days": None, "expect_tools": ["ask_user"]}
+
+    # 内容生成任务：不在工具循环里，直接产出一张教学卡片
+    if rng.random() < CONTENT_RATE:
+        level = rng.choice(["A1", "A2", "B1", "B2", "C1", "C2"])
+        return {"intent": "content", "kind": "content", "tpl": "", "text": "",
+                "word": word, "level": level, "typo": None, "days": None,
+                "expect_tools": None}
+
     # 多步任务：一句话两件事，期望工具序列固定
     expect_tools = None
     if rng.random() < MULTI_RATE:
@@ -449,7 +489,8 @@ def build_task(rng, words, env: Env, only=None):
                 "typo": None, "days": days, "expect_tools": expect_tools}
 
     return {"intent": intent, "tpl": tpl, "text": text, "word": word,
-            "typo": typo, "days": days, "expect_tools": expect_tools}
+            "typo": typo, "days": days, "expect_tools": expect_tools,
+            "expect_days": REVIEW_DAYS.get(tpl) if intent == "review" else None}
 
 
 def expected_first_tool(intent, tpl):
@@ -466,11 +507,83 @@ def expected_first_tool(intent, tpl):
     return "ask_user"
 
 
+CONTENT_SPEC = next(t for t in TOOLS if t["name"] == "tutor_content")["description"]
+
+
+def content_prompt(word: str, level: str) -> str:
+    """逐字复刻 eval/run.mjs 的 contentMessages，保证训练/评测提示一致"""
+    skeleton = json.dumps({"mnemonic": "", "wordRoot": "",
+                           "sceneExamples": [{"en": "", "zh": "", "scene": ""}],
+                           "confusable": ""}, ensure_ascii=False, indent=2)
+    return "\n".join([
+        f"单词：{word}",
+        f"用户 CEFR 水平：{level}",
+        "请按下面的结构输出（字段含义见后）：",
+        skeleton,
+        f"字段说明：{CONTENT_SPEC}",
+    ])
+
+
+def validate_card(card: dict, word: str) -> str | None:
+    """按 eval 的 checkConstraints 口径校验，不合格的直接丢掉，不进训练集"""
+    if not isinstance(card, dict):
+        return "not_dict"
+    seg = card.get("sceneExamples")
+    if not isinstance(seg, list):
+        return "no_sceneExamples"
+    if len(seg) != 3:
+        return f"scene_len={len(seg)}"
+    w = word.lower()
+    for e in seg:
+        if not isinstance(e, dict):
+            return "bad_item"
+        en = str(e.get("en", "")).lower()
+        if w not in en:
+            return f"missing_word:{en[:24]}"
+        if not (e.get("en") and e.get("zh") and e.get("scene")):
+            return "empty_field"
+    mn = str(card.get("mnemonic", ""))
+    if not re.search(r"[\u4e00-\u9fff]", mn):
+        return "mnemonic_no_cjk"
+    if re.search(r"(?:[A-Za-z]{3,}\s+){3,}", mn):
+        return "mnemonic_has_english"
+    return None
+
+
+def run_content(task, teacher: Teacher):
+    """内容生成任务：一次调用产出卡片，不合规重试最多 3 次"""
+    word, level = task["word"], task["level"]
+    msgs = [{"role": "system", "content": CONTENT_SYSTEM},
+            {"role": "user", "content": content_prompt(word, level)}]
+    why = "unparseable"
+    for attempt in range(3):
+        try:
+            raw = teacher.chat(msgs, max_tokens=800)
+        except Exception as e:                       # noqa: BLE001
+            return None, f"teacher_error:{type(e).__name__}"
+        card = extract_json_any(raw)
+        why = "unparseable" if card is None else validate_card(card, word)
+        if why is None:
+            rec = {
+                "messages": msgs + [{"role": "assistant",
+                                     "content": json.dumps(card, ensure_ascii=False)}],
+                "meta": {"intent": "content", "kind": "content", "word": word,
+                         "level": level, "tools": [], "n_steps": 0,
+                         "teacher": teacher.model, "data_version": "sft-v2"},
+            }
+            return rec, None
+    return None, f"content_invalid:{why}"
+
+
 def run_one(task, teacher: Teacher, env: Env, max_steps=8):
+    if task.get("kind") == "content":
+        return run_content(task, teacher)
+
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": task["text"]}]
     turns = []
     used = []
+    actions = []
     seen_calls = set()
     for step in range(max_steps):
         try:
@@ -494,9 +607,11 @@ def run_one(task, teacher: Teacher, env: Env, max_steps=8):
         seen_calls.add(key_call)
         turns.append({"role": "assistant", "content": json.dumps(act, ensure_ascii=False)})
         used.append(act["tool"])
+        actions.append(act)
         if act["tool"] in ("finish", "ask_user"):
             break
         args = dict(act["args"])
+        # 空队列注入：只在环境侧生效，不改写模型的动作
         if act["tool"] == "fsrs_queue" and task["days"] is not None:
             args.setdefault("days", task["days"])
         obs = env.run(act["tool"], args,
@@ -511,6 +626,21 @@ def run_one(task, teacher: Teacher, env: Env, max_steps=8):
     exp_tools = task.get("expect_tools")
     if exp_tools and used != exp_tools:
         return None, f"multi_mismatch:{used}"
+
+    # review：今天->0、明天->1、这周->7。教师给错了就丢弃，不能把错样本喂进去
+    exp_days = task.get("expect_days")
+    if exp_days is not None:
+        q = next((a for a in actions if a["tool"] == "fsrs_queue"), None)
+        if q is None:
+            return None, "review_no_queue"
+        if q["args"].get("days") != exp_days:
+            return None, f"review_days:{q['args'].get('days')}!={exp_days}"
+
+    # learn：口诀类必须 tutor_content，词根类必须 etymology
+    if task["intent"] == "learn":
+        want = expected_first_tool("learn", task["tpl"])
+        if used[0] != want:
+            return None, f"learn_tool:{used[0]}!={want}"
     first = used[0] if used else None
     if first is None:
         return None, "empty_trajectory"
@@ -521,6 +651,8 @@ def run_one(task, teacher: Teacher, env: Env, max_steps=8):
             "tools": used, "n_steps": len(used),
             "typo": bool(task["typo"]), "empty_queue": task["days"] == 30,
             "expect_tools": task.get("expect_tools"),
+            "expect_days": task.get("expect_days"),
+            "kind": task.get("kind", "route"),
             "teacher": teacher.model, "data_version": "sft-v1",
         },
     }
@@ -590,7 +722,8 @@ def main() -> int:
     tasks = [build_task(rng, words, env, only) for _ in range(target)]
 
     # 语料隔离断言
-    bad = [(t["text"], iso.check(t["text"])) for t in tasks if iso.check(t["text"])]
+    bad = [(t["text"], iso.check(t["text"])) for t in tasks
+           if t.get("text") and iso.check(t["text"])]
     print(f"语料隔离：{len(tasks)} 条任务，冲突 {len(bad)} 条")
     if bad:
         for t, why in bad[:5]:
@@ -599,7 +732,8 @@ def main() -> int:
 
     if args.dry_run:
         for t in tasks[:15]:
-            print(f"  [{t['intent']}] {t['text']}")
+            show = t["text"] or f"<生成卡片 {t['word']} / {t.get('level','')}>"
+            print(f"  [{t['intent']}] {show}")
         print(f"... 共 {len(tasks)} 条；意图分布 "
               f"{ {k: sum(1 for t in tasks if t['intent'] == k) for k in POOLS} }")
         return 0
@@ -648,9 +782,12 @@ def main() -> int:
         agg["usd"] += p["usd"]
 
     by_intent = {}
+    by_kind = {}
     steps = []
     for r in records:
         by_intent[r["meta"]["intent"]] = by_intent.get(r["meta"]["intent"], 0) + 1
+        k = r["meta"].get("kind", "route")
+        by_kind[k] = by_kind.get(k, 0) + 1
         steps.append(r["meta"]["n_steps"])
 
     stats = {
@@ -662,6 +799,7 @@ def main() -> int:
         "per_traj_usd": round(agg["usd"] / max(1, len(records)), 6),
         "per_traj_cny": round(agg["usd"] * USD2CNY / max(1, len(records)), 4),
         "by_intent": by_intent,
+        "by_kind": by_kind,
         "avg_steps": round(sum(steps) / max(1, len(steps)), 2),
         "elapsed_sec": round(time.time() - t0, 1),
         "extrapolated_20k_cny": round(agg["usd"] * USD2CNY / max(1, len(records)) * 20000, 0),

@@ -43,10 +43,16 @@ def main() -> int:
 
     # ---- 1) 去掉坏样本 ----
     def bad(r):
-        tools = r["meta"]["tools"]
-        if len(tools) < 2:                       # 只有 finish
+        meta = r["meta"]
+        if meta.get("kind") == "content":        # 内容生成没有工具，单独一类
+            return None
+        tools = meta.get("tools") or []
+        # 意图不明时 [ask_user] 就是正解：基座本来会反问，砍掉会把已有能力训没
+        if tools == ["ask_user"]:
+            return None
+        if len(tools) < 2:                       # 只有 finish，什么工具都没调
             return "single_step"
-        if tools[-1] == "ask_user":              # 意图明确的请求不该反问
+        if tools[-1] == "ask_user":              # 有工具动作却用反问收尾，这不是完整轨迹
             return "ask_user"
         return None
 
@@ -64,7 +70,10 @@ def main() -> int:
     rng = random.Random(args.seed)
     groups = defaultdict(list)
     for r in kept:
-        groups[r["meta"]["text"]].append(r)
+        m = r["meta"]
+        key = f"content::{m['word']}::{m.get('level','')}" if m.get("kind") == "content" \
+            else m["text"]
+        groups[key].append(r)
     out, dropped = [], 0
     for text, items in groups.items():
         if len(items) > args.cap:
@@ -84,7 +93,7 @@ def main() -> int:
     back = [json.loads(l) for l in open(args.dst, encoding="utf-8") if l.strip()]
     intents = Counter(r["meta"]["intent"] for r in back)
     steps = Counter(len(r["meta"]["tools"]) for r in back)
-    prompts = Counter(r["meta"]["text"] for r in back)
+    prompts = Counter(r["meta"].get("text") or f"content::{r['meta']['word']}" for r in back)
     print(f"\n写出 {len(back)} 条 -> {args.dst}")
     print(f"  intent {dict(intents)}")
     print(f"  步数   {dict(sorted(steps.items()))}")
