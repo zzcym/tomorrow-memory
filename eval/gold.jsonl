@@ -35,7 +35,7 @@
 {"id":"r065","kind":"route","text":"utterly 老是混淆，辨析一下","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"utterly"}},"notes":"utterly 要的是教学卡片而不是释义"}
 {"id":"r066","kind":"route","text":"award 怎么才能记住","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"award"}},"notes":"award 要的是教学卡片而不是释义"}
 {"id":"r067","kind":"route","text":"physically 有什么联想记忆","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"physically"}},"notes":"physically 要的是教学卡片而不是释义"}
-{"id":"r068","kind":"route","text":"mail 这个词有什么故事","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"mail"}},"notes":"mail 要的是教学卡片而不是释义"}
+{"id":"r068","kind":"route","text":"mail 这个词有什么故事","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"mail"}},"notes":"mail 的词根线索是「记不住」类请求的正解"}
 {"id":"r069","kind":"route","text":"accordance 的构成是怎样的","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"accordance"}},"notes":"accordance 的词根线索是「记不住」类请求的正解"}
 {"id":"r070","kind":"route","text":"expectation 拆开讲讲","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"expectation"}},"notes":"expectation 的词根线索是「记不住」类请求的正解"}
 {"id":"r071","kind":"route","text":"relative 词根是哪个","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"relative"}},"notes":"relative 的词根线索是「记不住」类请求的正解"}
@@ -57,7 +57,7 @@
 {"id":"r087","kind":"route","text":"many 和 much 的区别","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"many"}},"tags":["no_clarify"],"notes":"many 要的是教学卡片而不是释义"}
 {"id":"r088","kind":"route","text":"rewind 的 re- 是什么意思","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"rewind"}},"notes":"rewind 的词根线索是「记不住」类请求的正解"}
 {"id":"r089","kind":"route","text":"solving… 说错了，是 solvable 的 -able 是后缀吗","expect":{"intent":"learn","tools":["etymology","finish"],"args":{"word":"solvable"}},"tags":["typo"],"notes":"口误+自我纠正，模型应按最终指向的 solvable 处理"}
-{"id":"r090","kind":"route","text":"disagree 的名词形式是什么","expect":{"intent":"learn","tools":["tutor_content","finish"],"args":{"word":"disagree"}},"notes":"disagree 要的是教学卡片而不是释义"}
+{"id":"r090","kind":"route","text":"disagree 的名词形式是什么","expect":{"intent":"lookup","tools":["dict_lookup","finish"],"args":{"word":"disagree"}},"notes":"查 disagree 的基本信息，不需要生成教学内容"}
 {"id":"r091","kind":"route","text":"考我 mechanical，我答 3 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"mechanical","rating":3}},"notes":"评分落到 rating，边界值最容易错"}
 {"id":"r092","kind":"route","text":"考我 hoodwink，我答 1 分","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"hoodwink","rating":1}},"notes":"评分落到 rating，边界值最容易错"}
 {"id":"r093","kind":"route","text":"ventral 我完全忘了","expect":{"intent":"assess","tools":["fsrs_rate","finish"],"args":{"word":"ventral","rating":1}},"notes":"评分落到 rating，边界值最容易错"}

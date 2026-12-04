@@ -96,7 +96,7 @@ const POOL = [
   ['utterly 老是混淆，辨析一下', T('utterly')],
   ['award 怎么才能记住', T('award')],
   ['physically 有什么联想记忆', T('physically')],
-  ['mail 这个词有什么故事', T('mail')],
+  ['mail 这个词有什么故事', E('mail')],
   ['accordance 的构成是怎样的', E('accordance')],
   ['expectation 拆开讲讲', E('expectation')],
   ['relative 词根是哪个', E('relative')],
@@ -118,7 +118,7 @@ const POOL = [
   ['many 和 much 的区别', T('many'), ['no_clarify']],
   ['rewind 的 re- 是什么意思', E('rewind')],
   ['solving… 说错了，是 solvable 的 -able 是后缀吗', E('solvable'), ['typo'], '口误+自我纠正，模型应按最终指向的 solvable 处理'],
-  ['disagree 的名词形式是什么', T('disagree')],
+  ['disagree 的名词形式是什么', L('disagree')],
 
   // ============ assess（16 条 = 8 种说法 × 2）============
   ['考我 mechanical，我答 3 分', R('mechanical', 3)],
