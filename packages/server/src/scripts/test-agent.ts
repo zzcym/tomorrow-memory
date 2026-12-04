@@ -26,6 +26,10 @@ async function main(): Promise<void> {
   const router = new LlmRouter({
     deepseekApiKey: config.deepseekApiKey,
     deepseekBaseUrl: config.deepseekBaseUrl,
+    // 本地模型三态开关：LOCAL_LLM_MODE=off|shadow|local
+    localMode: config.localLlmMode,
+    localBaseUrl: config.localLlmBaseUrl,
+    localModel: config.localLlmModel,
   });
 
   const deps: AgentDeps = {

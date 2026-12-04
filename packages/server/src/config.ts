@@ -33,6 +33,17 @@ export interface AppConfig {
   /** DeepSeek API（Phase 2 使用） */
   deepseekApiKey: string;
   deepseekBaseUrl: string;
+  /**
+   * 本地 SFT 模型（工具调用策略）三态开关：
+   *   off     只用云端（默认）
+   *   shadow  云端为主，本地并行跑并记录差异（零风险验证）
+   *   local   本地为主，失败回退云端
+   */
+  localLlmMode: 'off' | 'shadow' | 'local';
+  /** 本地模型 OpenAI 兼容端点 */
+  localLlmBaseUrl: string;
+  /** 本地模型名（仅用于统计标签） */
+  localLlmModel: string;
   /** Embedding 模型 API（Phase 2 使用） */
   embeddingApiKey: string;
   embeddingBaseUrl: string;
@@ -109,6 +120,10 @@ export function loadConfig(): AppConfig {
     adminPassword: str('ADMIN_PASSWORD', ''),
     deepseekApiKey: str('DEEPSEEK_API_KEY', ''),
     deepseekBaseUrl: str('DEEPSEEK_BASE_URL', 'https://api.deepseek.com'),
+  // 本地微调模型：默认 off，即行为与引入之前完全一致
+    localLlmMode: str('LOCAL_LLM_MODE', 'off') as 'off' | 'shadow' | 'local',
+    localLlmBaseUrl: str('LOCAL_LLM_BASE_URL', 'http://127.0.0.1:8000/v1'),
+    localLlmModel: str('LOCAL_LLM_MODEL', 'qwen3-4b-sft'),
     embeddingApiKey: str('EMBEDDING_API_KEY', ''),
     embeddingBaseUrl: str('EMBEDDING_BASE_URL', 'https://api.openai.com'),
     embeddingModel: str('EMBEDDING_MODEL', 'text-embedding-3-small'),

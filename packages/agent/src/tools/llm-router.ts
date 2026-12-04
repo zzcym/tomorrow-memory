@@ -22,6 +22,34 @@ const tracer = trace.getTracer('llm-router');
 
 export type LlmRole = 'strong' | 'fast' | 'classify';
 
+/**
+ * 本地微调模型（工具调用策略）的三态开关。
+ *
+ *  off    只用云端 API。默认值，行为与引入本地模型之前完全一致。
+ *  shadow 云端为主，本地模型并行跑一遍，只记录两边差异，不影响返回结果。
+ *         用来在真实流量上验证本地模型，零风险。
+ *  local  本地为主；本地调用失败时自动回退云端，保证可用性。
+ *
+ * 注意：本地模型只接管 {@link LlmRouter.invoke}。
+ * 结构化输出（{@link LlmRouter.createStructured}，意图识别用）仍然走云端 ——
+ * 本地服务不保证支持 json_schema 约束。
+ */
+export type LlmLocalMode = 'off' | 'shadow' | 'local';
+
+/** shadow 模式下的一次对比记录 */
+export interface ShadowRecord {
+  ts: number;
+  role: LlmRole;
+  /** 两边归一化后是否完全相同 */
+  agree: boolean;
+  apiMs: number;
+  localMs: number;
+  /** 本地是否调用成功（服务没起时为 false） */
+  localOk: boolean;
+  api: string;
+  local: string;
+}
+
 export interface LlmRouterOptions {
   deepseekApiKey: string;
   deepseekBaseUrl: string;
@@ -37,6 +65,12 @@ export interface LlmRouterOptions {
   strongModel?: string;
   /** 是否启用结果缓存（默认 true） */
   enableCache?: boolean;
+  /** 本地 SFT 模型的三态开关，默认 off */
+  localMode?: LlmLocalMode;
+  /** 本地模型的 OpenAI 兼容端点，默认 http://127.0.0.1:8000/v1 */
+  localBaseUrl?: string;
+  /** 本地模型名，仅用于统计与 span 标签 */
+  localModel?: string;
 }
 
 export interface LlmCallResult {
@@ -69,6 +103,10 @@ const LLM_TIMEOUT_MS = 120_000;
 /** 结果缓存与用量记录上限（防长期运行内存无界增长） */
 const CACHE_MAX_ENTRIES = 500;
 const USAGE_MAX_ENTRIES = 5000;
+/** 本地模型超时：比云端短，卡住时尽快回退 */
+const LOCAL_TIMEOUT_MS = 30_000;
+/** shadow 对比记录上限 */
+const SHADOW_MAX_ENTRIES = 500;
 
 /** 字符数近似 token 数（中文约 1 字符/token，英文约 4 字符/token） */
 export function estimateTokens(text: string): number {
@@ -81,13 +119,102 @@ export class LlmRouter {
   private readonly cache = new Map<string, Promise<LlmCallResult>>();
   private usage: UsageRecord[] = [];
   private readonly enableCache: boolean;
+  private readonly localMode: LlmLocalMode;
+  private readonly localBaseUrl: string;
+  private readonly localModel: string;
+  /** shadow 模式的对比记录（环形上限，仅用于评估，不参与业务逻辑） */
+  private shadowLog: ShadowRecord[] = [];
 
   constructor(private readonly options: LlmRouterOptions) {
     this.enableCache = options.enableCache ?? true;
+    this.localMode = options.localMode ?? 'off';
+    this.localBaseUrl = options.localBaseUrl ?? 'http://127.0.0.1:8000/v1';
+    this.localModel = options.localModel ?? 'qwen3-4b-sft';
   }
 
   get hasLlm(): boolean {
+    // local 模式下不依赖云端 key：本地模型自己就能出结果
+    if (this.localMode === 'local') return true;
     return this.options.deepseekApiKey.length > 0;
+  }
+
+  /** 当前本地模型开关（供健康检查/日志使用） */
+  get localStatus(): { mode: LlmLocalMode; baseUrl: string; model: string } {
+    return { mode: this.localMode, baseUrl: this.localBaseUrl, model: this.localModel };
+  }
+
+  /** 本地模型（OpenAI 兼容端点；本地服务不校验 key，这里给占位值） */
+  private createLocalModel(): BaseChatModel<ChatOpenAICallOptions> {
+    return new ChatOpenAI({
+      apiKey: 'local',
+      model: this.localModel,
+      temperature: 0,
+      maxTokens: 1024,
+      timeout: LOCAL_TIMEOUT_MS,
+      maxRetries: 0,
+      configuration: { baseURL: this.localBaseUrl },
+    });
+  }
+
+  /** 调用本地模型 */
+  private async invokeLocal(
+    langMessages: BaseMessage[],
+    messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>,
+  ): Promise<LlmCallResult> {
+    const model = this.createLocalModel();
+    const out = await model.invoke(langMessages);
+    const text = typeof out.content === 'string' ? out.content : JSON.stringify(out.content);
+    const inputTokens = estimateTokens(messages.map((m) => m.content).join('\n'));
+    const outputTokens = estimateTokens(text);
+    this.record({ model: this.localModel, inputTokens, outputTokens, ts: Date.now() });
+    return { text, model: this.localModel, inputTokens, outputTokens, cached: false };
+  }
+
+  /** 记录一次 shadow 对比（只做评估，不影响返回） */
+  private recordShadow(
+    role: LlmRole,
+    apiText: string,
+    local: { text: string; ms: number } | null,
+    apiMs: number,
+  ): void {
+    const norm = (x: string) => x.replace(/\s+/g, ' ').trim();
+    this.shadowLog.push({
+      ts: Date.now(),
+      role,
+      agree: local !== null && norm(apiText) === norm(local.text),
+      apiMs,
+      localMs: local?.ms ?? 0,
+      localOk: local !== null,
+      api: apiText,
+      local: local?.text ?? '',
+    });
+    if (this.shadowLog.length > SHADOW_MAX_ENTRIES) {
+      this.shadowLog = this.shadowLog.slice(-SHADOW_MAX_ENTRIES);
+    }
+  }
+
+  /**
+   * shadow 模式的一致性报告。
+   * 用法：跑一批真实请求后调一次，看 agreeRate。
+   * 只有两者在多数请求上一致，才值得把 localMode 切成 local。
+   */
+  getShadowReport(): {
+    n: number;
+    agree: number;
+    agreeRate: number;
+    localFailed: number;
+    recent: ShadowRecord[];
+  } {
+    const n = this.shadowLog.length;
+    const agree = this.shadowLog.filter((x) => x.agree).length;
+    const localFailed = this.shadowLog.filter((x) => !x.localOk).length;
+    return {
+      n,
+      agree,
+      agreeRate: n ? agree / n : 0,
+      localFailed,
+      recent: this.shadowLog.slice(-10),
+    };
   }
 
   /** 创建指定场景的 chat 模型 */
@@ -196,6 +323,32 @@ export class LlmRouter {
       if (m.role === 'user') return new HumanMessage(m.content);
       return new AIMessage(m.content);
     });
+    // local：本地为主，失败回退云端
+    if (this.localMode === 'local') {
+      try {
+        return await this.invokeLocal(langMessages, messages);
+      } catch (err) {
+        console.warn(
+          `[llm-router] 本地模型不可用，回退云端：${(err as Error).message}`,
+        );
+        return await this.invokeOnce(langMessages, role, messages);
+      }
+    }
+
+    // shadow：云端为主，本地并行跑一遍只做记录
+    if (this.localMode === 'shadow') {
+      const apiStarted = Date.now();
+      const localStarted = Date.now();
+      const [apiRes, localRes] = await Promise.all([
+        this.invokeOnce(langMessages, role, messages),
+        this.invokeLocal(langMessages, messages)
+          .then((r) => ({ text: r.text, ms: Date.now() - localStarted }))
+          .catch(() => null),
+      ]);
+      this.recordShadow(role, apiRes.text, localRes, Date.now() - apiStarted);
+      return apiRes;
+    }
+
     try {
       return await this.invokeOnce(langMessages, role, messages);
     } catch (err) {
